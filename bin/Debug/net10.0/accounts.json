@@ -1,0 +1,26 @@
+[
+  {
+    "Id": 100000001,
+    "Fullname": "Asadu Stephen",
+    "Balance": 349450,
+    "Pin": "1432"
+  },
+  {
+    "Id": 100000002,
+    "Fullname": "Celina Akpana",
+    "Balance": 14550,
+    "Pin": "1234"
+  },
+  {
+    "Id": 100000003,
+    "Fullname": "Sunday Chubiyojo",
+    "Balance": 7000,
+    "Pin": "1234"
+  },
+  {
+    "Id": 100000004,
+    "Fullname": "Celina Akpana",
+    "Balance": 4000,
+    "Pin": "1234"
+  }
+]
