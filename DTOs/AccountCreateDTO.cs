@@ -1,3 +1,5 @@
+namespace Akawo.DTOs;
+
 class AccountCreateDTO(string fullName, string pin)
 {
     public string Fullname { get; set; } = fullName;

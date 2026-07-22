@@ -1,3 +1,6 @@
+namespace Akawo.DTOs;
+using Akawo.Models;
+
 class AccountDTO(int id, string fullName, decimal balance)
 {
     public int Id { get; set; } = id;

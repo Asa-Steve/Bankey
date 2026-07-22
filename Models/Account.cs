@@ -1,3 +1,7 @@
+namespace Akawo.Models;
+
+using Akawo.Common;
+
 class Account(int id, string fullname, decimal balance, string pin)
 {
     public int Id { get; private set; } = id;
@@ -32,6 +36,7 @@ class Account(int id, string fullname, decimal balance, string pin)
 
     public Result UpdatePin(string newPin)
     {
+        if (string.IsNullOrEmpty(newPin)) return Result.Fail("New Pin cannot be blank");
         if (newPin == Pin) return Result.Fail("New PIN must be different from old.");
 
         // updating

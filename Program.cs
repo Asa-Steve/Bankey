@@ -1,13 +1,17 @@
-﻿// 
-string[] menus = ["Create Account", "View Account Details", "Withdraw Cash", "Transfer Cash", "Change Pin"];
+﻿using Akawo.Repositories;
+using Akawo.Services;
+using Akawo.DTOs;
+
+
+string[] menus = ["Create Account", "View Account Details", "Withdraw Cash", "Deposit Cash", "Transfer Cash", "Change Pin", "Change Account Name", "Close Account"];
 int choice;
 do
 {
     int optionNum = 1;
     Console.Clear();
-    Console.WriteLine($"========================");
-    Console.WriteLine($"Welcome".PadLeft(16));
-    Console.WriteLine($"========================");
+    Console.WriteLine($"{new string('=', 30)}");
+    Console.WriteLine($"Welcome".PadLeft(19));
+    Console.WriteLine($"{new string('=', 30)}");
     foreach (var item in menus)
     {
         Console.WriteLine($"{optionNum++}.\t{item}");
@@ -24,11 +28,12 @@ switch (choice)
     case 1:
         {
             var accountDetails = new AccountCreateDTO("Celina Akpana", "1234");
-            var (success, _) = accountSrv.CreateAccount(accountDetails);
+            var (success, errMsg) = accountSrv.CreateAccount(accountDetails);
             if (success)
-            {
                 Console.WriteLine($"Account Created Successfully");
-            }
+            else
+                Console.WriteLine($"Error: {errMsg}");
+
             break;
         }
     case 2:
@@ -44,11 +49,24 @@ switch (choice)
             int targetAccountId = 100_000_001;
             decimal withdrawAmount = 50_000M;
             var (success, errMsg) = accountSrv.MakeWithdraw(targetAccountId, withdrawAmount);
-            if (!success)
+            if (success)
+                Console.WriteLine($"Withdrawal Successfully");
+            else
                 Console.WriteLine($"Error: {errMsg}");
             break;
         }
     case 4:
+        {
+            int targetAccountId = 100_000_001;
+            decimal withdrawAmount = 50_000M;
+            var (success, errMsg) = accountSrv.MakeDeposit(targetAccountId, withdrawAmount);
+            if (success)
+                Console.WriteLine($"Deposit Successfully");
+            else
+                Console.WriteLine($"Error: {errMsg}");
+            break;
+        }
+    case 5:
         {
             int targetAccountId = 100_000_001;
             int recipientAccountId = 100_000_002;
@@ -62,16 +80,36 @@ switch (choice)
 
             break;
         }
-    case 5:
+    case 6:
         {
             int targetAccountId = 100_000_001;
-            string newPin = "1432";
+            string newPin = "";
 
             var (success, errMsg) = accountSrv.ChangePin(targetAccountId, newPin);
-            if (!success)
+            if (success)
+                Console.WriteLine($"Pin Changed Successful");
+            else
+                Console.WriteLine($"Error: {errMsg}");
+            break;
+        }
+    case 7:
+        {
+            int accountId = 100000001;
+            var (success, errMsg) = accountSrv.ChangeAccName(accountId, newName);
+            if (success)
+                Console.WriteLine($"Account Deleted Successful");
+            else
+                Console.WriteLine($"Error: {errMsg}");
+            break;
+        }
+    case 8:
+        {
+            int accountId = 100000001;
+            var (success, errMsg) = accountSrv.CloseAccount(accountId);
+            if (success)
+                Console.WriteLine($"Account Deleted Successful");
+            else
                 Console.WriteLine($"Error: {errMsg}");
             break;
         }
 }
-
-

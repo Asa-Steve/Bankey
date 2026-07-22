@@ -12,3 +12,4 @@
 /home/l2e/Desktop/Aside/csharp/Akawo/obj/Debug/net10.0/Akawo.pdb
 /home/l2e/Desktop/Aside/csharp/Akawo/obj/Debug/net10.0/Akawo.genruntimeconfig.cache
 /home/l2e/Desktop/Aside/csharp/Akawo/obj/Debug/net10.0/ref/Akawo.dll
+/home/l2e/Desktop/Aside/csharp/Akawo/obj/Debug/net10.0/Akawo.sourcelink.json

@@ -1,4 +1,7 @@
-// Repository
+namespace Akawo.Repositories;
+
+using Akawo.Models;
+using Akawo.Common;
 using System.Text.Json;
 
 class AccountRepository : IAccountRepository
@@ -52,7 +55,20 @@ class AccountRepository : IAccountRepository
         accounts.Add(account);
     }
 
-    public Account? FindById(int id) => accounts.FirstOrDefault(acc => acc.Id == id);
+    public Result<Account> FindById(int id)
+    {
+        var acc = accounts.FirstOrDefault(acc => acc.Id == id);
+        return acc is not null ? Result<Account>.Ok(acc) : Result<Account>.Fail("Account not found");
+    }
+
+
+    public Result DeleteAccount(int accountId)
+    {
+        var findRes = FindById(accountId);
+        if (!findRes.Success) return Result.Fail(findRes.ErrMsg);
+        accounts.Remove(findRes.Value!);
+        return Result.Ok();
+    }
 
     public IEnumerable<Account> GetAccounts() => accounts;
 

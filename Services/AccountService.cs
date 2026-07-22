@@ -1,3 +1,10 @@
+namespace Akawo.Services;
+
+using Akawo.Repositories;
+using Akawo.Common;
+using Akawo.DTOs;
+using Akawo.Models;
+
 class AccountService(IAccountRepository repository)
 {
     private readonly IAccountRepository _repository = repository;
@@ -5,8 +12,8 @@ class AccountService(IAccountRepository repository)
     public Result CreateAccount(AccountCreateDTO userDetails)
     {
         // checking fields
-        if (string.IsNullOrEmpty(userDetails.Fullname)) return Result.Fail("Full Name cannot be blank");
-        if (string.IsNullOrEmpty(userDetails.Pin)) return Result.Fail("Pin cannot be blank");
+        if (string.IsNullOrWhiteSpace(userDetails.Fullname)) return Result.Fail("Full Name cannot be blank");
+        if (string.IsNullOrWhiteSpace(userDetails.Pin)) return Result.Fail("Pin cannot be blank");
         var id = _repository.GetNextId();
         Account newAccount = new(id, userDetails.Fullname, 4000, userDetails.Pin);
         _repository.Add(newAccount);
@@ -15,38 +22,55 @@ class AccountService(IAccountRepository repository)
 
     public AccountDTO? GetAccountDetails(int accountId)
     {
-        var account = _repository.FindById(accountId);
-        if (account is null) return null;
-        return new AccountDTO(account);
+        var accountRes = _repository.FindById(accountId);
+        if (!accountRes.Success) return null;
+        return new AccountDTO(accountRes.Value!);
     }
 
     public Result MakeWithdraw(int accountId, decimal amount)
     {
-        var account = _repository.FindById(accountId);
+        var accountRes = _repository.FindById(accountId);
 
-        if (account is null)
-            return Result.Fail("Account not found");
+        if (!accountRes.Success)
+            return Result.Fail(accountRes.ErrMsg);
+
+        Account account = accountRes.Value!;
         var withdrawalStatus = account.Withdraw(amount);
         if (withdrawalStatus.Success) return _repository.SaveChanges();
 
         return withdrawalStatus;
     }
 
+
+    public Result MakeDeposit(int accountId, decimal amount)
+    {
+        var accountRes = _repository.FindById(accountId);
+        if (!accountRes.Success) return Result.Fail("Account not found");
+
+        Account account = accountRes.Value!;
+        var depositRes = account.Deposit(amount);
+        if (depositRes.Success) _repository.SaveChanges();
+        return depositRes;
+    }
+
     public Result Transfer(int accountId, int recipientAccountId, decimal amount)
     {
-        var senderAccount = _repository.FindById(accountId);
-        var recipientAccount = _repository.FindById(recipientAccountId);
+        var senderRes = _repository.FindById(accountId);
+        var recipientRes = _repository.FindById(recipientAccountId);
 
 
-        if (senderAccount is null)
-            return Result.Fail("Sender account not found");
-        if (recipientAccount is null)
-            return Result.Fail("Receiver account not found");
+        if (!senderRes.Success)
+            return Result.Fail(senderRes.ErrMsg);
+        if (!recipientRes.Success)
+            return Result.Fail(recipientRes.ErrMsg);
 
+
+        Account senderAccount = senderRes.Value!;
         var withdrawalStatus = senderAccount.Withdraw(amount);
 
         if (withdrawalStatus.Success)
         {
+            Account recipientAccount = recipientRes.Value!;
             var depositStatus = recipientAccount.Deposit(amount);
             if (depositStatus.Success) return _repository.SaveChanges();
 
@@ -61,14 +85,29 @@ class AccountService(IAccountRepository repository)
 
     public Result ChangePin(int accountId, string newPin)
     {
-        if (string.IsNullOrEmpty(newPin)) return Result.Fail("New Pin cannot be blank");
+        var accountRes = _repository.FindById(accountId);
 
-        var account = _repository.FindById(accountId);
+        if (!accountRes.Success) return Result.Fail(accountRes.ErrMsg);
 
-        if (account is null) return Result.Fail("Account not found");
+        Account account = accountRes.Value!;
         var updatePinStatus = account.UpdatePin(newPin);
         if (updatePinStatus.Success) return _repository.SaveChanges();
 
         return updatePinStatus;
     }
+
+    public Result CloseAccount(int accountId)
+    {
+        var accountRes = _repository.DeleteAccount(accountId);
+        if (accountRes.Success) _repository.SaveChanges();
+        return Result.Ok();
+    }
+
+    public Result ChangeAccName(int accountId, string newName)
+    {
+        var accountRes = _repository.UpdateName(accountId, newName);
+        if (accountRes.Success) _repository.SaveChanges();
+        return Result.Ok();
+    }
+
 }
