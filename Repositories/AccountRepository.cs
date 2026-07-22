@@ -70,6 +70,15 @@ class AccountRepository : IAccountRepository
         return Result.Ok();
     }
 
+    public Result UpdateName(int accountId, string newName)
+    {
+        var findRes = FindById(accountId);
+        if (!findRes.Success) return Result.Fail(findRes.ErrMsg);
+        Account accounts = findRes.Value!;
+        return accounts.UpdateName(newName);
+    }
+
+
     public IEnumerable<Account> GetAccounts() => accounts;
 
 }

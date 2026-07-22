@@ -44,6 +44,12 @@ class Account(int id, string fullname, decimal balance, string pin)
         return Result.Ok();
     }
 
+    public Result UpdateName(string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName)) return Result.Fail("Name can not be blank");
+        Fullname = newName;
+        return Result.Ok();
+    }
     public override string ToString()
     {
         return $"Id: {Id}, Full Name: {Fullname}, Balance: {Balance:C}";

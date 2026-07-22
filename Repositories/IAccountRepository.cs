@@ -6,9 +6,10 @@ using Akawo.Common;
 interface IAccountRepository
 {
     void Add(Account account);
-    Result<Account> FindById(int id);
+    Result<Account> FindById(int accountId);
     IEnumerable<Account> GetAccounts();
     int GetNextId();
     Result SaveChanges();
-    Result DeleteAccount(int id);
+    Result DeleteAccount(int accountId);
+    Result UpdateName(int accountId, string newName);
 }

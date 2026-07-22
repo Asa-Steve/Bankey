@@ -95,9 +95,10 @@ switch (choice)
     case 7:
         {
             int accountId = 100000001;
+            string newName = "Asapoko";
             var (success, errMsg) = accountSrv.ChangeAccName(accountId, newName);
             if (success)
-                Console.WriteLine($"Account Deleted Successful");
+                Console.WriteLine($"Account name Updated Successful");
             else
                 Console.WriteLine($"Error: {errMsg}");
             break;
