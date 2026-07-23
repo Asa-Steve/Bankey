@@ -1,0 +1,11 @@
+[
+  {
+    "Id": 1,
+    "AccountId": 100000001,
+    "RecipientAccountId": 0,
+    "CreatedAt": "2026-07-23T16:27:32.2955125+01:00",
+    "TransactionType": "Withdrawal",
+    "Description": "gift for mum and dad",
+    "Balance": 0
+  }
+]

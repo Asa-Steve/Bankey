@@ -61,6 +61,12 @@ class AccountRepository : IAccountRepository
         return acc is not null ? Result<Account>.Ok(acc) : Result<Account>.Fail("Account not found");
     }
 
+    public Result<Account> FindByName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return Result<Account>.Fail("Invalid account name");
+        var acc = accounts.FirstOrDefault(acc => acc.Fullname == name);
+        return acc is not null ? Result<Account>.Ok(acc) : Result<Account>.Fail("Account not found");
+    }
 
     public Result DeleteAccount(int accountId)
     {

@@ -1,6 +1,5 @@
 namespace Akawo.Common;
 
-using Akawo.Models;
 public record Result<T>(bool Success, T? Value, string? ErrMsg)
 {
     public static Result<T> Ok(T value) => new(true, value, null);

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Akawo")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c7eef576c332a3ae89a4ca01ea49a63c30cc56c3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dd1797262f3ae478034124c28853e882b1199f68")]
 [assembly: System.Reflection.AssemblyProductAttribute("Akawo")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Akawo")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

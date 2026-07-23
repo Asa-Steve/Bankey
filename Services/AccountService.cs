@@ -20,11 +20,11 @@ class AccountService(IAccountRepository repository)
         return _repository.SaveChanges();
     }
 
-    public AccountDTO? GetAccountDetails(int accountId)
+    public Result<AccountDTO> GetAccountDetails(int accountId)
     {
         var accountRes = _repository.FindById(accountId);
-        if (!accountRes.Success) return null;
-        return new AccountDTO(accountRes.Value!);
+        if (!accountRes.Success) return Result<AccountDTO>.Fail(accountRes.ErrMsg);
+        return Result<AccountDTO>.Ok(new AccountDTO(accountRes.Value!));
     }
 
     public Result MakeWithdraw(int accountId, decimal amount)
@@ -103,6 +103,12 @@ class AccountService(IAccountRepository repository)
         return Result.Ok();
     }
 
+    public Result<IEnumerable<AccountDTO>> GetAllAccountsDetails()
+    {
+        var accounts = _repository.GetAccounts().Select(acc => new AccountDTO(acc));
+        return Result<IEnumerable<AccountDTO>>.Ok(accounts is null ? [] : accounts);
+    }
+
     public Result ChangeAccName(int accountId, string newName)
     {
         var accountRes = _repository.UpdateName(accountId, newName);
@@ -110,4 +116,12 @@ class AccountService(IAccountRepository repository)
         return Result.Ok();
     }
 
+    public Result<AccountDTO> GetAccountByName(string name)
+    {
+        var accountSearchRes = _repository.FindByName(name);
+        if (!accountSearchRes.Success)
+            return Result<AccountDTO>.Fail(accountSearchRes.ErrMsg);
+
+        return Result<AccountDTO>.Ok(new AccountDTO(accountSearchRes.Value!));
+    }
 }

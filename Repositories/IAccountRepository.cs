@@ -7,9 +7,11 @@ interface IAccountRepository
 {
     void Add(Account account);
     Result<Account> FindById(int accountId);
+    Result<Account> FindByName(string name);
     IEnumerable<Account> GetAccounts();
     int GetNextId();
     Result SaveChanges();
     Result DeleteAccount(int accountId);
     Result UpdateName(int accountId, string newName);
+
 }
