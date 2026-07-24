@@ -23,15 +23,12 @@ do
 } while (!int.TryParse(Console.ReadLine(), out choice) || choice > optDescriptions.Count());
 
 
-// accounts
+// accounts && transactions Repo
 AccountRepository accountRepo = new();
-AccountService accountSrv = new(accountRepo);
-
-// transactions
 TransactionRepository transactionRepo = new();
-TransactionService transactionSrv = new(transactionRepo);
 
-
+// services
+AccountService accountSrv = new(accountRepo, transactionRepo);
 
 // switching between actions
 switch ((Menus)choice)
@@ -57,15 +54,11 @@ switch ((Menus)choice)
         }
     case Menus.Withdraw_Cash:
         {
-            int targetAccountId = 100_000_001;
+            int targetAccountId = 100_000_002;
             decimal withdrawAmount = 50_000M;
-            var (success, errMsg) = accountSrv.MakeWithdraw(targetAccountId, withdrawAmount);
+            var (success, errMsg) = accountSrv.MakeWithdrawal(targetAccountId, withdrawAmount);
             if (success)
-            {
-                var tr = new TransactionCreateDTO(100000001, "Withdrawal", 0, "gift for mum and dad");
-                transactionSrv.CreateTransaction(tr);
                 Console.WriteLine($"Withdrawal Successfully");
-            }
             else
                 Console.WriteLine($"Error: {errMsg}");
             break;
@@ -85,9 +78,10 @@ switch ((Menus)choice)
         {
             int targetAccountId = 100_000_001;
             int recipientAccountId = 100_000_002;
-            decimal withdrawAmount = 550M;
+            decimal transferAmount = 550M;
+            string description = "this is for your monthly upkeep";
 
-            var (success, errMsg) = accountSrv.Transfer(targetAccountId, recipientAccountId, withdrawAmount);
+            var (success, errMsg) = accountSrv.Transfer(targetAccountId, recipientAccountId, transferAmount, description);
             if (success)
                 Console.WriteLine($"Transfer Successful");
             else
@@ -151,13 +145,14 @@ switch ((Menus)choice)
         }
     case Menus.Search_by_name:
         {
-            string accountName = "Asadus Stephen";
-            Result<AccountDTO>? accountSearchRes = accountSrv.GetAccountByName(accountName);
+            string accountName = "Asadu";
+            Result<List<AccountDTO>>? accountSearchRes = accountSrv.GetAccountsByName(accountName);
 
             if (!accountSearchRes.Success)
                 Console.WriteLine($"{accountSearchRes.ErrMsg} for {accountName}");
             else
-                Console.WriteLine($"{accountSearchRes.Value}");
+                foreach (var acc in accountSearchRes.Value!)
+                    Console.WriteLine(acc.ToString());
 
             break;
         }
@@ -190,13 +185,10 @@ switch ((Menus)choice)
                 return;
             }
             if (accountTransRes.Value?.Count() < 1)
-            {
                 Console.WriteLine($"No Transactions found");
-            }
             else
                 foreach (var transaction in accountTransRes.Value!)
-                    Console.WriteLine($"{transaction}");
-
+                    Console.WriteLine($"{transaction} \n{new string('-', 40)}");
             break;
         }
 

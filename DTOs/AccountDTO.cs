@@ -1,4 +1,6 @@
 namespace Akawo.DTOs;
+
+using System.Globalization;
 using Akawo.Models;
 
 class AccountDTO(int id, string fullName, decimal balance)
@@ -11,6 +13,7 @@ class AccountDTO(int id, string fullName, decimal balance)
 
     public override string ToString()
     {
-        return $"Id: {Id}, Full Name: {Fullname}, Balance: {Balance:C}";
+        CultureInfo NG = new("en-NG");
+        return $"Id: {Id}, Full Name: {Fullname}, Balance: {Balance.ToString("C", NG)}";
     }
 }

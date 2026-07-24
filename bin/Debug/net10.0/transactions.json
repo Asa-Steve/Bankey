@@ -2,10 +2,45 @@
   {
     "Id": 1,
     "AccountId": 100000001,
-    "RecipientAccountId": 0,
-    "CreatedAt": "2026-07-23T16:27:32.2955125+01:00",
-    "TransactionType": "Withdrawal",
-    "Description": "gift for mum and dad",
-    "Balance": 0
+    "RecipientAccountId": 100000002,
+    "SenderId": 100000001,
+    "CreatedAt": "2026-07-24T15:09:34.3254021+01:00",
+    "TransactionType": 3,
+    "Description": "this is for your monthly upkeep",
+    "Balance": 389550,
+    "Amount": 550
+  },
+  {
+    "Id": 2,
+    "AccountId": 100000002,
+    "RecipientAccountId": 100000002,
+    "SenderId": 100000001,
+    "CreatedAt": "2026-07-24T15:09:34.3760811+01:00",
+    "TransactionType": 2,
+    "Description": "this is for your monthly upkeep",
+    "Balance": 264450,
+    "Amount": 550
+  },
+  {
+    "Id": 3,
+    "AccountId": 100000002,
+    "RecipientAccountId": null,
+    "SenderId": null,
+    "CreatedAt": "2026-07-24T15:11:08.1028107+01:00",
+    "TransactionType": 1,
+    "Description": null,
+    "Balance": 214450,
+    "Amount": 50000
+  },
+  {
+    "Id": 4,
+    "AccountId": 100000001,
+    "RecipientAccountId": 100000001,
+    "SenderId": null,
+    "CreatedAt": "2026-07-24T15:12:01.1719359+01:00",
+    "TransactionType": 0,
+    "Description": null,
+    "Balance": 439550,
+    "Amount": 50000
   }
 ]

@@ -4,7 +4,6 @@ using System;
 using System.Text.Json;
 using Akawo.Common;
 using Akawo.Models;
-using Akawo.DTOs;
 
 class TransactionRepository : ITransactionRepository
 {
@@ -17,7 +16,7 @@ class TransactionRepository : ITransactionRepository
 
     public Result<IEnumerable<Transaction>> FindAccountTransactionsById(int accountId)
     {
-        var accountTrans = transactions.Where(tr => tr.AccountId == accountId);
+        var accountTrans = transactions.Where(tr => tr.AccountId == accountId).ToList();
         return Result<IEnumerable<Transaction>>.Ok(accountTrans);
     }
 
@@ -25,12 +24,12 @@ class TransactionRepository : ITransactionRepository
     {
         var loadTranRes = LoadTransactions();
         if (!loadTranRes.Success)
-            throw new Exception(loadTranRes.ErrMsg);
+            throw new Exception($"Error: Failed to load transactions\nReason: {loadTranRes.ErrMsg}");
 
         transactions = loadTranRes.Value!;
     }
 
-    public Result AddTransaction(Transaction tr)
+    public Result Add(Transaction tr)
     {
         transactions.Add(tr);
         return Result.Ok();
@@ -47,7 +46,9 @@ class TransactionRepository : ITransactionRepository
             }
 
             var transactionAsJson = File.ReadAllText(filePath);
-            return Result<List<Transaction>>.Ok(JsonSerializer.Deserialize<List<Transaction>>(transactionAsJson) ?? transactions);
+
+            var loadedTransactions = JsonSerializer.Deserialize<List<Transaction>>(transactionAsJson) ?? transactions;
+            return Result<List<Transaction>>.Ok(loadedTransactions);
 
         }
         catch (Exception ex)
@@ -69,5 +70,5 @@ class TransactionRepository : ITransactionRepository
         }
     }
 
-    public int GenNextId() => transactions.Any() ? transactions.Max(tr => tr.Id) + 1 : 1;
+    public int GetNextId() => transactions.Count > 0 ? transactions.Max(tr => tr.Id) + 1 : 1;
 }

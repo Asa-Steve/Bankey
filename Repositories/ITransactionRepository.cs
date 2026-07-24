@@ -6,6 +6,7 @@ interface ITransactionRepository
 {
     Result<IEnumerable<Transaction>> FindAllTransactions();
     Result<IEnumerable<Transaction>> FindAccountTransactionsById(int accountId);
-    public Result AddTransaction(Transaction tr);
-
+    public Result Add(Transaction tr);
+    int GetNextId();
+    public Result SaveTransactions();
 }

@@ -61,11 +61,11 @@ class AccountRepository : IAccountRepository
         return acc is not null ? Result<Account>.Ok(acc) : Result<Account>.Fail("Account not found");
     }
 
-    public Result<Account> FindByName(string name)
+    public Result<List<Account>> FindByName(string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) return Result<Account>.Fail("Invalid account name");
-        var acc = accounts.FirstOrDefault(acc => acc.Fullname == name);
-        return acc is not null ? Result<Account>.Ok(acc) : Result<Account>.Fail("Account not found");
+        if (string.IsNullOrWhiteSpace(name)) return Result<List<Account>>.Fail("Invalid account name");
+        var acc = accounts.Where(acc => acc.Fullname.Contains(name, StringComparison.OrdinalIgnoreCase)).ToList();
+        return acc is not null ? Result<List<Account>>.Ok(acc) : Result<List<Account>>.Fail("Account not found");
     }
 
     public Result DeleteAccount(int accountId)
