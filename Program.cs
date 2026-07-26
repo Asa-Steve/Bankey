@@ -28,7 +28,8 @@ AccountRepository accountRepo = new();
 TransactionRepository transactionRepo = new();
 
 // services
-AccountService accountSrv = new(accountRepo, transactionRepo);
+TransactionService transactionSrv = new(transactionRepo);
+AccountService accountSrv = new(accountRepo, transactionSrv);
 
 // switching between actions
 switch ((Menus)choice)
@@ -178,7 +179,8 @@ switch ((Menus)choice)
     case Menus.Transaction_history:
         {
             int accountId = 100_000_001;
-            var accountTransRes = transactionRepo.FindAccountTransactionsById(accountId);
+            var accountTransRes = accountSrv.GetTransactionsHistory(accountId);
+
             if (!accountTransRes.Success)
             {
                 Console.WriteLine(accountTransRes.ErrMsg);

@@ -1,34 +1,15 @@
 namespace Akawo.Services;
 
-using Akawo.Repositories;
 using Akawo.Common;
+using Akawo.Services;
 using Akawo.DTOs;
+using Akawo.Repositories;
 using Akawo.Models;
-
-class AccountService(IAccountRepository accountRepo, ITransactionRepository transactionRepo)
+using Akawo.Interfaces;
+class AccountService(IAccountRepository accountRepo, ITransactionService transactionSrv) : IAccountService
 {
     private readonly IAccountRepository _accountRepo = accountRepo;
-    private readonly ITransactionRepository _transactionRepo = transactionRepo;
-
-    private Result SaveTransactions(int accountId, decimal amount, TransactionType type, decimal balance, string? description, int? recipientAccountId = null, int? senderAccountId = null)
-    {
-        // add transactions
-        Transaction newTransaction = new(
-            id: _transactionRepo.GetNextId(),
-            amount: amount,
-            accountId: accountId,
-            createdAt: DateTime.Now,
-            transactionType: type,
-            description: description,
-            balance: balance,
-            recipientAccountId: recipientAccountId,
-            senderId: senderAccountId
-        );
-
-        var transRes = _transactionRepo.Add(newTransaction);
-        if (!transRes.Success) return transRes;
-        return _transactionRepo.SaveTransactions();
-    }
+    private readonly ITransactionService _transactionSrv = transactionSrv;
 
     public Result CreateAccount(AccountCreateDTO userDetails)
     {
@@ -38,7 +19,8 @@ class AccountService(IAccountRepository accountRepo, ITransactionRepository tran
         var id = _accountRepo.GetNextId();
         Account newAccount = new(id, userDetails.Fullname, 4000, userDetails.Pin);
         _accountRepo.Add(newAccount);
-        return _accountRepo.SaveChanges();
+        var saveRes = _accountRepo.SaveChanges();
+        return saveRes;
     }
 
     public Result<AccountDTO> GetAccountDetails(int accountId)
@@ -64,13 +46,11 @@ class AccountService(IAccountRepository accountRepo, ITransactionRepository tran
         // handling transaction after saving
         if (!saveRes.Success) return saveRes;
         // add transactions
-        return SaveTransactions(
-            amount: amount,
+        return _transactionSrv.RecordWithdrawal(
             accountId: accountId,
-            type: TransactionType.Withdrawal,
-            description: description,
+            amount: amount,
             balance: account.Balance
-        );
+            );
     }
 
     public Result MakeDeposit(int accountId, decimal amount, string? description = null)
@@ -85,13 +65,11 @@ class AccountService(IAccountRepository accountRepo, ITransactionRepository tran
         if (!saveRes.Success) return saveRes;
 
         // add transactions
-        return SaveTransactions(
-            amount: amount,
+        return _transactionSrv.RecordDeposit(
             accountId: accountId,
-            type: TransactionType.Deposit,
-            description: description,
+            amount: amount,
             balance: account.Balance,
-            recipientAccountId: accountId
+            description: description
         );
     }
 
@@ -122,23 +100,19 @@ class AccountService(IAccountRepository accountRepo, ITransactionRepository tran
         if (!saveRes.Success) return saveRes;
 
         // creating transactions
-        var senderTransRes = SaveTransactions(
-            amount: amount,
+        var senderTransRes = _transactionSrv.RecordTransferOut(
             accountId: accountId,
-            senderAccountId: accountId,
-            type: TransactionType.TransferOut,
-            description: description,
+            amount: amount,
             balance: senderAccount.Balance,
+            description: description,
             recipientAccountId: recipientAccountId
         );
-        var recipientTransRes = SaveTransactions(
-            amount: amount,
+        var recipientTransRes = _transactionSrv.RecordTransferIn(
             accountId: recipientAccountId,
-            type: TransactionType.TransferIn,
-            description: description,
+            amount: amount,
             balance: recipientAccount.Balance,
-            senderAccountId: accountId,
-            recipientAccountId: recipientAccountId
+            description: description,
+            senderAccountId: accountId
         );
         if (!senderTransRes.Success || !recipientTransRes.Success) return !senderTransRes.Success ? senderTransRes : recipientTransRes;
 
@@ -186,5 +160,10 @@ class AccountService(IAccountRepository accountRepo, ITransactionRepository tran
 
         var accountAsDto = accountSearchRes.Value is not null ? accountSearchRes.Value.Select(acc => new AccountDTO(acc)).ToList() : [];
         return Result<List<AccountDTO>>.Ok(accountAsDto);
+    }
+
+    public Result<IEnumerable<TransactionDTO>> GetTransactionsHistory(int accountId)
+    {
+        return _transactionSrv.GetAccountTransactions(accountId);
     }
 }
